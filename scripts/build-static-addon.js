@@ -176,8 +176,8 @@ async function run() {
   });
 
   const cache = new TieredCache({ maxEntries: 1000, enableDisk: false });
-  const healthMonitor = new ProviderHealthMonitor({ logger });
-  const http = new HttpClient({ timeoutMs: 10000, maxRetries: 1, logger });
+  const healthMonitor = new ProviderHealthMonitor({ logger, failureThreshold: 6, cooldownMs: 15000 });
+  const http = new HttpClient({ timeoutMs: 10000, maxRetries: 2, logger });
   const { providers } = buildOmniverseContainer({ appConfig, http, cache, healthMonitor, logger });
 
   await fs.rm(OUT_DIR, { recursive: true, force: true });
@@ -188,8 +188,8 @@ async function run() {
   logger.info('Fetching live keyless catalogs for static Nuvio addon...');
 
   const [iaFreeRaw, iaDocsRaw, ytRaw, animeRaw, globalMoviesRaw, globalSeriesRaw] = await Promise.all([
-    providers.internetArchive.getCatalog({ genre: 'All Free', page: 1, limit: 24 }),
-    providers.internetArchive.getCatalog({ genre: 'Documentary', page: 1, limit: 16 }),
+    providers.internetArchive.getCatalog({ genre: 'All Free', page: 1, limit: 16 }),
+    providers.internetArchive.getCatalog({ genre: 'Documentary', page: 1, limit: 10 }),
     providers.youtube.getCatalog({ region: 'VN', limit: 40, skip: 0 }),
     providers.anilist.getCatalog({ page: 1, perPage: 24, moviesOnly: false }),
     providers.cinemeta.getPopular({ type: 'movie', limit: 24 }),

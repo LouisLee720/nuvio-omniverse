@@ -61,7 +61,7 @@ export class CinemetaProvider extends BaseProvider {
     return this.cache.getOrSet(cacheKey, 600_000, async () => {
       const result = await this.runProtected(async () => {
         const url = `${CINEMETA_BASE}/catalog/${safeType}/top/search=${encodeURIComponent(queryText)}.json`;
-        const res = await this.http.getJson(url, { allowedHosts: ['v3-cinemeta.strem.io'] });
+        const res = await this.http.getJson(url, { allowedHosts: ['v3-cinemeta.strem.io', '*.strem.io'] });
         if (!res.ok || !Array.isArray(res.data?.metas)) {
           throw new Error(`Cinemeta HTTP ${res.status}`);
         }
@@ -86,7 +86,7 @@ export class CinemetaProvider extends BaseProvider {
           if (skip > 0) extraParts.push(`skip=${skip}`);
           const suffix = extraParts.length > 0 ? `/${extraParts.join('&')}.json` : '.json';
           const url = `${CINEMETA_BASE}/catalog/${safeType}/top${suffix}`;
-          const res = await this.http.getJson(url, { allowedHosts: ['v3-cinemeta.strem.io'] });
+          const res = await this.http.getJson(url, { allowedHosts: ['v3-cinemeta.strem.io', '*.strem.io'] });
           if (!res.ok || !Array.isArray(res.data?.metas)) {
             throw new Error(`Cinemeta HTTP ${res.status}`);
           }
