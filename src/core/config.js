@@ -68,7 +68,7 @@ export function loadConfig(env = process.env) {
 
   return Object.freeze({
     appName: 'Nuvio Omniverse',
-    appVersion: '0.1.0',
+    appVersion: '1.0.0',
     addonId: 'org.nuvio.omniverse',
     nodeEnv,
     isProd,
@@ -94,7 +94,7 @@ export function loadConfig(env = process.env) {
     http: Object.freeze({
       timeoutMs: parsePositiveInt(env.UPSTREAM_TIMEOUT_MS, 8000, 1000, 30000),
       maxRetries: parsePositiveInt(env.UPSTREAM_MAX_RETRIES, 2, 0, 5),
-      userAgent: 'NuvioOmniverse/0.1.0 (+https://github.com/nuvio-omniverse)',
+      userAgent: 'NuvioOmniverse/1.0.0 (+https://github.com/nuvio-omniverse)',
     }),
     rateLimit: Object.freeze({
       windowMs: parsePositiveInt(env.RATE_LIMIT_WINDOW_MS, 60000, 1000, 3600000),

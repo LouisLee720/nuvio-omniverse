@@ -18,6 +18,12 @@ async function startTestServer(overrides = {}) {
   const { app, context } = createApp({
     appConfig,
     logger: createLogger({ level: 'silent' }),
+    addonHandlers: {
+      catalog: async () => ({ metas: [] }),
+      meta: async () => ({ meta: null }),
+      stream: async () => ({ streams: [] }),
+      subtitles: async () => ({ subtitles: [] }),
+    },
     ...overrides,
   });
 
@@ -44,7 +50,7 @@ test('integration: Nuvio /manifest.json conforms to protocol and sets CORS heade
 
     const manifest = await res.json();
     assert.equal(manifest.id, 'org.nuvio.omniverse');
-    assert.equal(manifest.version, '0.1.0');
+    assert.equal(manifest.version, '1.0.0');
     assert.ok(Array.isArray(manifest.types) && manifest.types.includes('movie'));
     assert.ok(Array.isArray(manifest.resources) && manifest.resources.length === 4);
     assert.ok(Array.isArray(manifest.catalogs) && manifest.catalogs.length >= 8);

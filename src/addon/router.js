@@ -127,7 +127,7 @@ export function createAddonRouter({ appConfig, handlers = {}, logger }) {
   mountProtocolRoutes(configuredRouter, (req) => req.params.config);
   router.use('/:config', (req, res, next) => {
     // Avoid swallowing reserved app/API namespaces
-    const reserved = new Set(['api', 'assets', 'configure', 'healthz', 'readyz', 'catalog', 'meta', 'stream', 'subtitles']);
+    const reserved = new Set(['api', 'assets', 'web', 'configure', 'healthz', 'readyz', 'catalog', 'meta', 'stream', 'subtitles']);
     if (reserved.has(req.params.config)) {
       return next('route');
     }

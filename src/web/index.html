@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <title>Nuvio Omniverse — Free-First Entertainment Hub &amp; Addon</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
+  <link rel="stylesheet" href="/web/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" id="brandHome" role="button" tabindex="0">
+      <img src="/assets/logo.svg" alt="Nuvio Omniverse Logo" class="brand-logo" />
+      <div>
+        <div class="brand-title">NUVIO OMNIVERSE</div>
+        <div class="brand-sub">ONE ADDON • ONE WORLD • FREE-FIRST</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Main Navigation">
+      <button class="nav-btn active" data-view="home">Home</button>
+      <button class="nav-btn" data-view="discover">Discover</button>
+      <button class="nav-btn" data-view="calendar">Calendar</button>
+      <button class="nav-btn" data-view="library">Library</button>
+      <button class="nav-btn" data-view="configure">Install &amp; Config</button>
+      <button class="nav-btn" data-view="health">Providers</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <select id="globalRegion" class="pill-select" aria-label="Region">
+        <option value="VN" selected>🇻🇳 VN</option>
+        <option value="US">🇺🇸 US</option>
+        <option value="JP">🇯🇵 JP</option>
+        <option value="KR">🇰🇷 KR</option>
+        <option value="SG">🇸🇬 SG</option>
+        <option value="GB">🇬🇧 GB</option>
+      </select>
+      <button id="quickCopyManifest" class="btn btn-primary btn-sm">Copy Manifest</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <div class="hero-content">
+          <span class="hero-badge">FREE-FIRST • LEGAL • MULTI-SOURCE NUVIO ADDON</span>
+          <h1>Discover Movies, Dramas, Anime &amp; Official YouTube — All in One Addon</h1>
+          <p>
+            Verified public-domain films from Internet Archive, official free Anime &amp; Vietnamese channels on YouTube,
+            global metadata from AniList, TVmaze, Cinemeta &amp; TMDB, plus Vietnamese-first smart subtitles.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" data-jump="configure">Install in Nuvio</button>
+            <button class="btn btn-glass" data-jump="discover">Global Search</button>
+            <button class="btn btn-glass" data-jump="health">Provider Health</button>
+          </div>
+          <div class="manifest-pill">
+            <span class="manifest-label">Manifest URL</span>
+            <code id="heroManifestUrl">/manifest.json</code>
+          </div>
+        </div>
+      </div>
+
+      <div id="homeRecommendations" class="shelf-section hidden"></div>
+      <div id="homeShelves" class="shelves-wrap">
+        <div class="loading-state">Loading live international &amp; free catalogs…</div>
+      </div>
+    </section>
+
+    <!-- DISCOVER & GLOBAL SEARCH VIEW -->
+    <section id="view-discover" class="view">
+      <div class="section-header">
+        <h2>Universal Global Search</h2>
+        <p class="muted">Search by Vietnamese, English, Japanese, Korean, Chinese, Romanized titles, actors, or natural mood descriptions.</p>
+      </div>
+
+      <form id="searchForm" class="search-panel">
+        <div class="search-row">
+          <input id="searchInput" type="search" placeholder="Search e.g. Spirited Away, Night of the Living Dead, Breaking Bad, Muse Vietnam…" autocomplete="off" />
+          <button type="submit" class="btn btn-primary">Search</button>
+          <button type="button" id="aiMoodBtn" class="btn btn-accent">Smart Mood Discovery</button>
+        </div>
+        <div class="filter-row">
+          <select id="filterType" class="pill-select">
+            <option value="">All Types</option>
+            <option value="movie">Movies</option>
+            <option value="series">TV Series &amp; Anime</option>
+            <option value="channel">YouTube Official</option>
+          </select>
+          <select id="filterCountry" class="pill-select">
+            <option value="">All Countries</option>
+            <option value="VN">Vietnam</option>
+            <option value="KR">South Korea</option>
+            <option value="CN">China</option>
+            <option value="JP">Japan</option>
+            <option value="TH">Thailand</option>
+            <option value="US">USA</option>
+            <option value="GB">UK</option>
+            <option value="IN">India</option>
+          </select>
+          <input id="filterYear" type="number" min="1900" max="2030" placeholder="Year" class="pill-input" />
+          <label class="toggle-chip">
+            <input id="filterFreeOnly" type="checkbox" />
+            <span>Free Verified Only</span>
+          </label>
+        </div>
+      </form>
+
+      <div id="searchStatus" class="status-banner hidden"></div>
+      <div id="searchGrid" class="media-grid"></div>
+    </section>
+
+    <!-- CALENDAR & NEW EPISODES VIEW -->
+    <section id="view-calendar" class="view">
+      <div class="section-header">
+        <h2>Anime Seasonal Calendar &amp; New Episodes</h2>
+        <p class="muted">Live airing schedules powered by AniList GraphQL and TVmaze.</p>
+      </div>
+      <div class="subtabs">
+        <button class="subtab-btn active" data-cal="anime">Seasonal Anime Calendar</button>
+        <button class="subtab-btn" data-cal="tv">New TV Episodes Today</button>
+      </div>
+      <div id="calendarContent" class="media-grid"></div>
+    </section>
+
+    <!-- PERSONAL LIBRARY VIEW -->
+    <section id="view-library" class="view">
+      <div class="section-header row-between">
+        <div>
+          <h2>Personal Library</h2>
+          <p class="muted">Stored privately on your device (zero tracking, zero forced login). Export or import JSON anytime.</p>
+        </div>
+        <div class="btn-group">
+          <button id="exportLibraryBtn" class="btn btn-glass btn-sm">Export JSON</button>
+          <label class="btn btn-glass btn-sm">
+            Import JSON
+            <input id="importLibraryInput" type="file" accept="application/json" hidden />
+          </label>
+        </div>
+      </div>
+      <div class="subtabs">
+        <button class="subtab-btn active" data-lib="watchlist">Watchlist</button>
+        <button class="subtab-btn" data-lib="favorites">Favorites</button>
+        <button class="subtab-btn" data-lib="history">Recently Viewed / Watched</button>
+      </div>
+      <div id="libraryGrid" class="media-grid"></div>
+    </section>
+
+    <!-- INSTALL & CONFIGURE FOR NUVIO VIEW -->
+    <section id="view-configure" class="view">
+      <div class="section-header">
+        <h2>Install &amp; Configure for Nuvio</h2>
+        <p class="muted">Works immediately with keyless free providers. Optionally add your own free API keys — encrypted with AES-256-GCM inside your personal manifest URL.</p>
+      </div>
+
+      <div class="two-col">
+        <form id="configForm" class="panel">
+          <h3>Addon Preferences</h3>
+          <div class="form-grid">
+            <label>
+              <span>Region (Where to Watch)</span>
+              <select name="region" class="field">
+                <option value="VN">Vietnam (VN)</option>
+                <option value="US">United States (US)</option>
+                <option value="JP">Japan (JP)</option>
+                <option value="KR">South Korea (KR)</option>
+                <option value="SG">Singapore (SG)</option>
+                <option value="GB">United Kingdom (GB)</option>
+              </select>
+            </label>
+            <label>
+              <span>Metadata Language</span>
+              <select name="language" class="field">
+                <option value="vi-VN">Tiếng Việt (vi-VN)</option>
+                <option value="en-US">English (en-US)</option>
+                <option value="ja-JP">日本語 (ja-JP)</option>
+                <option value="ko-KR">한국어 (ko-KR)</option>
+                <option value="zh-CN">中文 (zh-CN)</option>
+              </select>
+            </label>
+            <label>
+              <span>Parental Controls</span>
+              <select name="parentalRating" class="field">
+                <option value="all">Unrestricted (All)</option>
+                <option value="PG-13">PG-13 (Hide Adult)</option>
+                <option value="PG">PG (Family Friendly)</option>
+                <option value="G">G (Kids Safe)</option>
+              </select>
+            </label>
+            <label>
+              <span>Preferred Subtitle Languages (ISO 639-2)</span>
+              <input name="preferredSubLangs" class="field" value="vie,eng" placeholder="vie,eng,jpn" />
+            </label>
+          </div>
+
+          <div class="checkbox-stack">
+            <label class="toggle-chip">
+              <input type="checkbox" name="freeOnly" checked />
+              <span>Prioritize Free Verified Sources First</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" name="includeExternalLinks" />
+              <span>Include Official Platform External Links in Nuvio Stream List (Opt-in: some NuvioMobile builds still have issue #1466)</span>
+            </label>
+          </div>
+
+          <h3 class="mt-20">Optional Free BYOK API Keys (Encrypted in URL)</h3>
+          <div class="form-grid">
+            <label>
+              <span>TMDB API Key (Vietnamese metadata &amp; JustWatch VN)</span>
+              <input type="password" name="tmdbApiKey" class="field" placeholder="Optional free key from themoviedb.org" autocomplete="off" />
+            </label>
+            <label>
+              <span>YouTube Data API v3 Key (Global YouTube search)</span>
+              <input type="password" name="youtubeApiKey" class="field" placeholder="Optional Google Cloud key" autocomplete="off" />
+            </label>
+            <label>
+              <span>OpenSubtitles REST API Key</span>
+              <input type="password" name="opensubtitlesApiKey" class="field" placeholder="Optional opensubtitles.com key" autocomplete="off" />
+            </label>
+            <label>
+              <span>AI Provider (Recommendations &amp; Subtitle Translation)</span>
+              <select name="aiProvider" class="field">
+                <option value="">Disabled (Rule-Based Mode)</option>
+                <option value="gemini">Google Gemini</option>
+                <option value="openai">OpenAI / Compatible</option>
+              </select>
+            </label>
+            <label class="span-2">
+              <span>AI API Key (BYOK)</span>
+              <input type="password" name="aiApiKey" class="field" placeholder="Optional Gemini or OpenAI key" autocomplete="off" />
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary mt-16">Generate Encrypted Nuvio Manifest URL</button>
+        </form>
+
+        <div class="panel">
+          <h3>Your Nuvio Install Link</h3>
+          <p class="muted">In Nuvio (iPad / iPhone / Android / TV / Desktop): Open <strong>Settings → Addons → Add Addon</strong> and paste this URL:</p>
+          <code id="generatedManifestUrl" class="code-box"></code>
+          <div class="btn-group mt-12">
+            <button id="copyGeneratedBtn" class="btn btn-primary">Copy Manifest URL</button>
+            <a id="openInNuvioBtn" class="btn btn-glass" href="#">Open stremio:// Link</a>
+          </div>
+          <div id="configResultMeta" class="muted small mt-12"></div>
+
+          <hr class="divider" />
+
+          <h3>Subtitle Toolkit (UTF-8 Repair, Delay &amp; VTT Convert)</h3>
+          <p class="muted small">Fix broken Vietnamese fonts, shift sync delay (ms), or convert SRT ↔ VTT locally via backend API.</p>
+          <textarea id="subToolInput" rows="4" class="field" placeholder="Paste SRT or VTT subtitle text here…"></textarea>
+          <div class="form-grid mt-8">
+            <label>
+              <span>Delay Offset (ms)</span>
+              <input id="subToolOffset" type="number" value="0" step="100" class="field" />
+            </label>
+            <label>
+              <span>Output Format</span>
+              <select id="subToolFormat" class="field">
+                <option value="vtt">WebVTT (.vtt)</option>
+                <option value="srt">SubRip (.srt)</option>
+              </select>
+            </label>
+          </div>
+          <button id="runSubToolBtn" class="btn btn-glass btn-sm mt-8">Process Subtitle</button>
+          <pre id="subToolOutput" class="code-box hidden mt-8"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROVIDER HEALTH DASHBOARD VIEW -->
+    <section id="view-health" class="view">
+      <div class="section-header row-between">
+        <div>
+          <h2>Provider Health &amp; Circuit Breaker Dashboard</h2>
+          <p class="muted">Real-time status, verified capabilities, latency, and error isolation for every independent provider.</p>
+        </div>
+        <button id="refreshHealthBtn" class="btn btn-glass btn-sm">Refresh Telemetry</button>
+      </div>
+      <div id="healthSummaryCards" class="stats-grid"></div>
+      <div class="table-wrap">
+        <table class="health-table">
+          <thead>
+            <tr>
+              <th>Provider</th>
+              <th>Category</th>
+              <th>Status / Circuit</th>
+              <th>Regions</th>
+              <th>Max Verified Quality</th>
+              <th>Success Rate</th>
+              <th>Avg Latency</th>
+              <th>API Key</th>
+            </tr>
+          </thead>
+          <tbody id="healthTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- DETAILS MODAL -->
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-card">
+      <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+      <div id="detailBody" class="detail-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <footer class="footer">
+    <span>Nuvio Omniverse • Free-First Legal Entertainment Addon</span>
+    <span>Attribution: Uses TMDB / JustWatch (when configured), AniList, TVmaze, Cinemeta, Internet Archive, OpenSubtitles &amp; YouTube Official APIs. No DRM bypass.</span>
+  </footer>
+
+  <script src="/web/app.js" type="module"></script>
+</body>
+</html>
