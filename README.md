@@ -2,6 +2,8 @@
 
 **ONE ADDON. ONE WORLD. ENDLESS ENTERTAINMENT.**
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/LouisLee720/nuvio-omniverse)
+
 A production-ready, free-first, legal, multi-source entertainment discovery & streaming addon for **Nuvio** (iPad, iPhone, Android, Android TV, Desktop, tvOS) and **Stremio**, paired with a cinematic dark-theme **Companion Web Portal**.
 
 ---

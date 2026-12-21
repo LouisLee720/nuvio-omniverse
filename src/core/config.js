@@ -53,7 +53,11 @@ export function loadConfig(env = process.env) {
 
   const port = parsePositiveInt(env.PORT, 7000, 1, 65535);
   const host = cleanString(env.HOST, 128) || '0.0.0.0';
-  const baseUrlRaw = cleanString(env.BASE_URL, 512) || `http://localhost:${port}`;
+  const inferredCloudUrl =
+    cleanString(env.RENDER_EXTERNAL_URL, 512) ||
+    (cleanString(env.RAILWAY_PUBLIC_DOMAIN, 256) ? `https://${cleanString(env.RAILWAY_PUBLIC_DOMAIN, 256)}` : '') ||
+    (cleanString(env.FLY_APP_NAME, 128) ? `https://${cleanString(env.FLY_APP_NAME, 128)}.fly.dev` : '');
+  const baseUrlRaw = cleanString(env.BASE_URL, 512) || inferredCloudUrl || `http://localhost:${port}`;
   const baseUrl = baseUrlRaw.replace(/\/+$/, '');
 
   const defaultRegion = VALID_REGIONS.test(cleanString(env.DEFAULT_REGION, 4).toUpperCase())

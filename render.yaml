@@ -17,17 +17,3 @@ services:
         value: vi-VN
       - key: ENABLE_DISK_CACHE
         value: "true"
-      # Update BASE_URL after first deploy to https://<your-service>.onrender.com
-      - key: BASE_URL
-        sync: false
-      # Optional free BYOK keys (leave blank for keyless mode):
-      - key: TMDB_API_KEY
-        sync: false
-      - key: YOUTUBE_API_KEY
-        sync: false
-      - key: OPENSUBTITLES_API_KEY
-        sync: false
-      - key: AI_PROVIDER
-        sync: false
-      - key: AI_API_KEY
-        sync: false
