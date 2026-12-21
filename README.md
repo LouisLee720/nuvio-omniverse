@@ -2,6 +2,13 @@
 
 **ONE ADDON. ONE WORLD. ENDLESS ENTERTAINMENT.**
 
+### ⚡ Cài Nhanh Không Cần Deploy (Live 24/7 trên GitHub Pages)
+Dán thẳng link này vào **Nuvio → Settings → Addons → Add Addon**:
+```text
+https://louislee720.github.io/nuvio-omniverse/manifest.json
+```
+*(Tự động làm mới dữ liệu mỗi 6 giờ qua GitHub Actions. Nếu muốn bản đầy đủ tìm kiếm toàn cầu theo thời gian thực + TMDB + dịch phụ đề AI, bấm nút bên dưới để deploy server Node.js).*
+
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/LouisLee720/nuvio-omniverse)
 
 A production-ready, free-first, legal, multi-source entertainment discovery & streaming addon for **Nuvio** (iPad, iPhone, Android, Android TV, Desktop, tvOS) and **Stremio**, paired with a cinematic dark-theme **Companion Web Portal**.
