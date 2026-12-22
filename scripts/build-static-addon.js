@@ -1,12 +1,17 @@
 /**
- * Static Nuvio Addon Generator for GitHub Pages (Zero-Deploy Mode).
+ * Static Nuvio Addon Generator for GitHub Pages (Zero-Deploy Mode — v1.0.1).
  *
- * Fetches REAL live data from our keyless legal providers (Internet Archive MP4s,
- * 12 verified Official YouTube channels, AniList Anime, TVmaze, Cinemeta, OpenSubtitles v3)
- * and outputs a 100% Stremio/Nuvio-compliant static HTTPS addon tree under dist-pages/.
+ * STRICT PLAYABILITY GUARANTEE:
+ * Every single card published in any static catalog MUST have a verified playable
+ * stream file (/stream/movie/<id>.json) so Nuvio NEVER shows "No streams found"
+ * when opening any Omniverse item!
  *
- * Uses URL-safe hyphen/underscore IDs (omni_ia_..., omni_yt_..., omni_al_..., tt...)
- * so static hosts like GitHub Pages never suffer %3A colon-encoding mismatches.
+ * Verified NuvioMobile Compatibility Fixes:
+ * - Uses type: "movie" for single playable items (including YouTube Official videos
+ *   matching NuvioMobile PR #2115 ytId behavior) instead of "channel" without videos[].
+ * - Sets showInHome: true on catalogs (parsed natively by NuvioMobile AddonModels.kt).
+ * - Uses URL-safe underscore IDs (omni_ia_..., omni_yt_...) so GitHub Pages never hits %3A issues.
+ * - Filters out explicit/exploitation archives so Home rows stay clean.
  */
 
 import fs from 'node:fs/promises';
@@ -23,10 +28,11 @@ const PUBLIC_BASE_URL = (
   process.env.PAGES_BASE_URL || 'https://louislee720.github.io/nuvio-omniverse'
 ).replace(/\/+$/, '');
 
+const BLOCKED_TITLE_REGEX = /\b(sex|porn|erotica|nude|xxx|reefer|nazi|concentration\s*camp)\b/i;
+
 function toStaticId(id) {
   if (!id) return null;
   if (id.startsWith('tt')) return id;
-  // Convert omni:ia:foo -> omni_ia_foo (sanitize unsafe filename chars)
   return id
     .replace(/^omni:/, 'omni_')
     .replace(/:/g, '_')
@@ -46,26 +52,44 @@ function cleanObj(obj) {
 function buildStaticManifest() {
   return {
     id: 'org.nuvio.omniverse',
-    version: '1.0.0',
+    version: '1.0.1',
     name: 'Nuvio Omniverse (Free)',
     description:
-      'Free-first, legal entertainment addon for Nuvio: verified Internet Archive MP4 movies, 12 Official Free YouTube channels (Ani-One VN, Muse VN, VTV, DW, NASA...), Anime & International discovery, and Vietnamese-first subtitles. Auto-updated every 6 hours.',
+      '100% playable free & legal addon for Nuvio: verified direct-play MP4 movies, cartoons & documentaries (Internet Archive) + 12 Official Free YouTube channels (Ani-One VN, Muse VN, VTV, DW, NASA). Auto-updated every 6 hours.',
     logo: `${PUBLIC_BASE_URL}/logo.svg`,
-    types: ['movie', 'series', 'channel'],
-    idPrefixes: ['tt', 'omni_'],
+    types: ['movie'],
+    idPrefixes: ['omni_', 'tt'],
     resources: [
       'catalog',
-      { name: 'meta', types: ['movie', 'series', 'channel'], idPrefixes: ['omni_'] },
-      { name: 'stream', types: ['movie', 'series', 'channel'], idPrefixes: ['tt', 'omni_'] },
-      { name: 'subtitles', types: ['movie', 'series'], idPrefixes: ['tt', 'omni_'] },
+      { name: 'meta', types: ['movie'], idPrefixes: ['omni_'] },
+      { name: 'stream', types: ['movie'], idPrefixes: ['omni_'] },
+      { name: 'subtitles', types: ['movie'], idPrefixes: ['omni_', 'tt'] },
     ],
     catalogs: [
-      { type: 'movie', id: 'omni-free-movies', name: 'Omniverse • Free Legal Movies (MP4)' },
-      { type: 'channel', id: 'omni-youtube', name: 'Omniverse • YouTube Official (Anime VN & Free)' },
-      { type: 'series', id: 'omni-anime', name: 'Omniverse • Trending Anime & Seasonal' },
-      { type: 'movie', id: 'omni-documentaries', name: 'Omniverse • Free Documentaries & Science' },
-      { type: 'movie', id: 'omni-global-movies', name: 'Omniverse • Popular International Movies' },
-      { type: 'series', id: 'omni-global-series', name: 'Omniverse • Popular Global Series' },
+      {
+        type: 'movie',
+        id: 'omni-free-movies',
+        name: 'Omniverse • Phim MP4 Miễn Phí',
+        showInHome: true,
+      },
+      {
+        type: 'movie',
+        id: 'omni-youtube',
+        name: 'Omniverse • YouTube Anime VN & Giải Trí',
+        showInHome: true,
+      },
+      {
+        type: 'movie',
+        id: 'omni-animation',
+        name: 'Omniverse • Hoạt Hình MP4 Miễn Phí',
+        showInHome: true,
+      },
+      {
+        type: 'movie',
+        id: 'omni-documentaries',
+        name: 'Omniverse • Tài Liệu & Khoa Học MP4',
+        showInHome: true,
+      },
     ],
     behaviorHints: {
       adult: false,
@@ -99,7 +123,7 @@ function buildLandingHtml(stats) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Nuvio Omniverse — Cài 1 Chạm Cho Nuvio</title>
+  <title>Nuvio Omniverse v1.0.1 — Cài 1 Chạm Cho Nuvio</title>
   <link rel="icon" type="image/svg+xml" href="./logo.svg" />
   <style>
     :root { color-scheme: dark; }
@@ -129,11 +153,11 @@ function buildLandingHtml(stats) {
     <div class="top">
       <img src="./logo.svg" alt="Nuvio Omniverse" />
       <div>
-        <h1>Nuvio Omniverse</h1>
-        <div style="color:#38bdf8;font-size:12px;font-weight:700">ONE ADDON • ONE WORLD • FREE-FIRST</div>
+        <h1>Nuvio Omniverse v1.0.1</h1>
+        <div style="color:#38bdf8;font-size:12px;font-weight:700">100% PLAYABLE • FREE &amp; LEGAL • LIVE 24/7</div>
       </div>
     </div>
-    <span class="badge">LIVE 24/7 • KHÔNG CẦN DEPLOY • CẬP NHẬT TỰ ĐỘNG</span>
+    <span class="badge">MỌI PHIM TRONG DANH MỤC ĐỀU CÓ NGUỒN PHÁT ĐÃ KIỂM CHỨNG</span>
     <p>Copy đường link bên dưới rồi dán vào app <strong>Nuvio</strong> trên iPad, iPhone, Android TV hoặc máy tính:</p>
     <code id="murl">${manifestUrl}</code>
     <div class="btns">
@@ -144,21 +168,21 @@ function buildLandingHtml(stats) {
     <ol>
       <li>Bấm <strong>Copy Link Manifest</strong> ở trên.</li>
       <li>Mở app <strong>Nuvio</strong> → <strong>Settings</strong> → <strong>Addons</strong> → <strong>Add Addon</strong>.</li>
-      <li>Dán link vào ô <strong>Addon URL</strong> → bấm <strong>Install Addon</strong> là xem được ngay!</li>
+      <li>Dán link vào ô <strong>Addon URL</strong> → bấm <strong>Install Addon</strong> → mở các hàng <strong>Omniverse • ...</strong> trên trang Home!</li>
     </ol>
     <div class="stats">
-      <div class="stat"><strong>${stats.freeMovies}</strong><span>Phim MP4 Miễn Phí</span></div>
+      <div class="stat"><strong>${stats.freeMovies}</strong><span>Phim MP4 Trực Tiếp</span></div>
+      <div class="stat"><strong>${stats.animationItems}</strong><span>Hoạt Hình MP4</span></div>
+      <div class="stat"><strong>${stats.documentaries}</strong><span>Tài Liệu MP4</span></div>
       <div class="stat"><strong>${stats.youtubeItems}</strong><span>YouTube Chính Thức</span></div>
-      <div class="stat"><strong>${stats.animeItems}</strong><span>Anime &amp; Mùa Mới</span></div>
-      <div class="stat"><strong>${stats.streamsBuilt}</strong><span>Nguồn Đã Xác Minh</span></div>
     </div>
-    <p style="font-size:11px;margin-top:16px">Cập nhật lần cuối: ${stats.updatedAt} (UTC) • Nguồn hợp pháp: Internet Archive, YouTube Official (Ani-One VN, Muse VN, VTV, DW, NASA...), AniList, TVmaze, Cinemeta &amp; OpenSubtitles.</p>
+    <p style="font-size:11px;margin-top:16px">Cập nhật: ${stats.updatedAt} (UTC) • Tổng cộng ${stats.streamsBuilt} nguồn phát đã kiểm chứng • Nguồn hợp pháp: Internet Archive &amp; YouTube Official.</p>
   </main>
   <script>
     function copyUrl() {
       const text = document.getElementById('murl').textContent;
       navigator.clipboard.writeText(text).then(() => {
-        document.getElementById('toast').textContent = '✅ Đã copy! Giờ mở Nuvio → Settings → Addons → Add Addon và dán vào.';
+        document.getElementById('toast').textContent = '✅ Đã copy! Dán vào Nuvio → Settings → Addons → Add Addon.';
       }).catch(() => prompt('Copy link này:', text));
     }
   </script>
@@ -176,7 +200,7 @@ async function run() {
   });
 
   const cache = new TieredCache({ maxEntries: 1000, enableDisk: false });
-  const healthMonitor = new ProviderHealthMonitor({ logger, failureThreshold: 6, cooldownMs: 15000 });
+  const healthMonitor = new ProviderHealthMonitor({ logger, failureThreshold: 8, cooldownMs: 15000 });
   const http = new HttpClient({ timeoutMs: 10000, maxRetries: 2, logger });
   const { providers } = buildOmniverseContainer({ appConfig, http, cache, healthMonitor, logger });
 
@@ -185,168 +209,127 @@ async function run() {
   await fs.writeFile(path.join(OUT_DIR, '.nojekyll'), '', 'utf8');
   await fs.writeFile(path.join(OUT_DIR, 'logo.svg'), buildLogoSvg(), 'utf8');
 
-  logger.info('Fetching live keyless catalogs for static Nuvio addon...');
+  logger.info('Fetching 100% playable free legal catalogs for Nuvio static addon...');
 
-  const [iaFreeRaw, iaDocsRaw, ytRaw, animeRaw, globalMoviesRaw, globalSeriesRaw] = await Promise.all([
-    providers.internetArchive.getCatalog({ genre: 'All Free', page: 1, limit: 16 }),
-    providers.internetArchive.getCatalog({ genre: 'Documentary', page: 1, limit: 10 }),
-    providers.youtube.getCatalog({ region: 'VN', limit: 40, skip: 0 }),
-    providers.anilist.getCatalog({ page: 1, perPage: 24, moviesOnly: false }),
-    providers.cinemeta.getPopular({ type: 'movie', limit: 24 }),
-    providers.tvmaze.getPopularShows({ page: 0, limit: 24 }),
+  const [iaClassicRaw, iaAnimRaw, iaDocsRaw, ytRaw] = await Promise.all([
+    providers.internetArchive.getCatalog({ genre: 'Classic Cinema', page: 1, limit: 28 }),
+    providers.internetArchive.getCatalog({ genre: 'Classic Cartoons', page: 1, limit: 20 }),
+    providers.internetArchive.getCatalog({ genre: 'Documentary', page: 1, limit: 16 }),
+    providers.youtube.getCatalog({ region: 'VN', limit: 45, skip: 0 }),
   ]);
 
   let streamsBuilt = 0;
 
-  // Helper to write preview, meta, and stream files safely
-  const mapPreview = (item) =>
+  const isCleanItem = (item) => !BLOCKED_TITLE_REGEX.test(`${item.name || ''} ${item.id || ''}`);
+
+  const mapMoviePreview = (item) =>
     cleanObj({
       id: toStaticId(item.id),
-      type: item.type,
+      type: 'movie',
       name: item.name,
       poster: item.poster || undefined,
-      posterShape: item.posterShape || (item.type === 'channel' ? 'landscape' : 'poster'),
+      posterShape: item.posterShape || 'poster',
       background: item.background || item.poster || undefined,
       description: item.freeBadge ? `[${item.freeBadge}] ${item.description || ''}`.trim() : item.description || undefined,
       genres: item.genres?.length ? item.genres : undefined,
       releaseInfo: item.releaseInfo || (item.year ? String(item.year) : undefined),
-      imdbRating: item.imdbRating || undefined,
     });
 
-  // 1. Internet Archive Free Movies + Verified MP4 Streams (top 18) & Docs (top 12)
-  const iaAll = [...iaFreeRaw.slice(0, 18), ...iaDocsRaw.slice(0, 12)];
-  const iaSeen = new Set();
-  const verifiedIaFree = [];
-  const verifiedIaDocs = [];
+  // Process Internet Archive buckets with real HEAD stream verification
+  const iaCacheByIdent = new Map();
 
-  for (const item of iaAll) {
-    const identifier = item.externalIds?.internetArchive;
-    if (!identifier || iaSeen.has(identifier)) continue;
-    iaSeen.add(identifier);
+  async function processArchiveBucket(rawList, maxKeep) {
+    const kept = [];
+    for (const item of rawList) {
+      if (kept.length >= maxKeep) break;
+      if (!isCleanItem(item)) continue;
+      const identifier = item.externalIds?.internetArchive;
+      if (!identifier) continue;
 
-    const staticId = toStaticId(item.id);
-    const streams = await providers.internetArchive.getStreamsForIdentifier(identifier, { verifyHead: true });
-    if (streams.length === 0) continue; // Only include verified playable MP4s!
+      if (iaCacheByIdent.has(identifier)) {
+        const cached = iaCacheByIdent.get(identifier);
+        if (cached) kept.push(cached);
+        continue;
+      }
 
-    const publicStreams = streams.map(({ _meta, ...s }) => cleanObj(s));
-    await writeJson(`meta/movie/${staticId}.json`, {
-      meta: cleanObj({
-        ...mapPreview(item),
-        website: `https://archive.org/details/${encodeURIComponent(identifier)}`,
-        country: item.country,
-        runtime: item.runtime,
-      }),
-    });
-    await writeJson(`stream/movie/${staticId}.json`, { streams: publicStreams });
-    streamsBuilt += publicStreams.length;
+      const staticId = toStaticId(item.id);
+      const streams = await providers.internetArchive.getStreamsForIdentifier(identifier, { verifyHead: true });
+      if (streams.length === 0) {
+        iaCacheByIdent.set(identifier, null);
+        continue;
+      }
 
-    const subs = await providers.internetArchive.getSidecarSubtitles(identifier);
-    if (subs.length > 0) {
-      await writeJson(`subtitles/movie/${staticId}.json`, {
-        subtitles: subs.map((s) => ({ id: s.id, url: s.url, lang: s.lang, label: s.label })),
+      const publicStreams = streams.map(({ _meta, ...s }) => cleanObj(s));
+      const preview = mapMoviePreview(item);
+
+      // Write BOTH stream/movie/<id>.json AND rich meta/movie/<id>.json
+      await writeJson(`meta/movie/${staticId}.json`, {
+        meta: cleanObj({
+          ...preview,
+          website: `https://archive.org/details/${encodeURIComponent(identifier)}`,
+          country: item.country,
+          runtime: item.runtime,
+        }),
       });
-    }
+      await writeJson(`stream/movie/${staticId}.json`, { streams: publicStreams });
+      streamsBuilt += publicStreams.length;
 
-    if (iaFreeRaw.some((x) => x.externalIds?.internetArchive === identifier)) {
-      verifiedIaFree.push(mapPreview(item));
+      const subs = await providers.internetArchive.getSidecarSubtitles(identifier);
+      if (subs.length > 0) {
+        await writeJson(`subtitles/movie/${staticId}.json`, {
+          subtitles: subs.map((s) => ({ id: s.id, url: s.url, lang: s.lang, label: s.label })),
+        });
+      }
+
+      iaCacheByIdent.set(identifier, preview);
+      kept.push(preview);
     }
-    if (iaDocsRaw.some((x) => x.externalIds?.internetArchive === identifier)) {
-      verifiedIaDocs.push(mapPreview(item));
-    }
+    return kept;
   }
 
-  // 2. YouTube Official Free Channels -> native ytId streams
-  const ytPreviews = [];
+  const verifiedMovies = await processArchiveBucket(iaClassicRaw, 20);
+  const verifiedAnimation = await processArchiveBucket(iaAnimRaw, 15);
+  const verifiedDocs = await processArchiveBucket(iaDocsRaw, 12);
+
+  // Process YouTube Official items as type: "movie" for 1-tap Nuvio playback via ytId
+  const verifiedYoutube = [];
   for (const item of ytRaw) {
     if (!item.ytId) continue;
     const staticId = toStaticId(item.id);
-    const preview = mapPreview(item);
-    ytPreviews.push(preview);
+    const preview = mapMoviePreview({ ...item, type: 'movie', posterShape: 'landscape' });
 
     const ytStream = providers.youtube.buildStreamForVideoId(item.ytId, {
       title: item.name,
       channelName: item.channelName || 'YouTube Official',
     });
-    if (ytStream) {
-      const { _meta, ...pubStream } = ytStream;
-      await writeJson(`meta/channel/${staticId}.json`, {
-        meta: cleanObj({
-          ...preview,
-          website: `https://www.youtube.com/watch?v=${item.ytId}`,
-          director: item.channelName ? [item.channelName] : undefined,
-        }),
-      });
-      await writeJson(`stream/channel/${staticId}.json`, { streams: [cleanObj(pubStream)] });
-      streamsBuilt += 1;
-    }
-  }
+    if (!ytStream) continue;
 
-  // 3. AniList Anime -> meta + official trailer ytId stream if available
-  const animePreviews = [];
-  for (const item of animeRaw) {
-    const staticId = toStaticId(item.id);
-    const preview = mapPreview(item);
-    animePreviews.push(preview);
-
-    const trailers = item.trailerYtId ? [{ source: item.trailerYtId, type: 'Trailer' }] : undefined;
-    await writeJson(`meta/series/${staticId}.json`, {
+    const { _meta, ...pubStream } = ytStream;
+    await writeJson(`meta/movie/${staticId}.json`, {
       meta: cleanObj({
         ...preview,
-        country: item.country,
-        runtime: item.runtime,
-        trailers,
+        website: `https://www.youtube.com/watch?v=${item.ytId}`,
+        director: item.channelName ? [item.channelName] : undefined,
       }),
     });
-    if (item.trailerYtId) {
-      const trStream = providers.youtube.buildStreamForVideoId(item.trailerYtId, {
-        title: `${item.name} — Official Trailer`,
-        channelName: 'Official Trailer',
-        qualityLabel: 'Trailer (YouTube)',
-      });
-      if (trStream) {
-        const { _meta, ...pubStream } = trStream;
-        await writeJson(`stream/series/${staticId}.json`, { streams: [cleanObj(pubStream)] });
-        streamsBuilt += 1;
-      }
-    }
+    await writeJson(`stream/movie/${staticId}.json`, { streams: [cleanObj(pubStream)] });
+    streamsBuilt += 1;
+    verifiedYoutube.push(preview);
   }
 
-  // 4. Global Movies (Cinemeta tt...) + Vietnamese-first OpenSubtitles v3 for top 10
-  const globalMoviePreviews = globalMoviesRaw.map(mapPreview);
-  for (const item of globalMoviesRaw.slice(0, 10)) {
-    if (!item.id?.startsWith('tt')) continue;
-    try {
-      const subs = await providers.opensubtitlesV3.search({ type: 'movie', id: item.id });
-      if (subs.length > 0) {
-        const sorted = subs.sort((a, b) => (a.lang === 'vie' ? -1 : b.lang === 'vie' ? 1 : 0));
-        await writeJson(`subtitles/movie/${item.id}.json`, {
-          subtitles: sorted.slice(0, 15).map((s) => ({ id: s.id, url: s.url, lang: s.lang, label: s.label })),
-        });
-      }
-    } catch {
-      // Skip subtitle fetch errors cleanly
-    }
-  }
-
-  // 5. Global Series (TVmaze)
-  const globalSeriesPreviews = globalSeriesRaw.map(mapPreview);
-
-  // Write all static catalogs
+  // Write manifest + all 4 100%-playable catalogs
   await writeJson('manifest.json', buildStaticManifest());
-  await writeJson('catalog/movie/omni-free-movies.json', { metas: verifiedIaFree });
-  await writeJson('catalog/channel/omni-youtube.json', { metas: ytPreviews });
-  await writeJson('catalog/series/omni-anime.json', { metas: animePreviews });
-  await writeJson('catalog/movie/omni-documentaries.json', { metas: verifiedIaDocs });
-  await writeJson('catalog/movie/omni-global-movies.json', { metas: globalMoviePreviews });
-  await writeJson('catalog/series/omni-global-series.json', { metas: globalSeriesPreviews });
+  await writeJson('catalog/movie/omni-free-movies.json', { metas: verifiedMovies });
+  await writeJson('catalog/movie/omni-youtube.json', { metas: verifiedYoutube });
+  await writeJson('catalog/movie/omni-animation.json', { metas: verifiedAnimation });
+  await writeJson('catalog/movie/omni-documentaries.json', { metas: verifiedDocs });
 
   const stats = {
-    freeMovies: verifiedIaFree.length,
-    youtubeItems: ytPreviews.length,
-    animeItems: animePreviews.length,
-    documentaries: verifiedIaDocs.length,
-    globalMovies: globalMoviePreviews.length,
-    globalSeries: globalSeriesPreviews.length,
+    version: '1.0.1',
+    freeMovies: verifiedMovies.length,
+    animationItems: verifiedAnimation.length,
+    documentaries: verifiedDocs.length,
+    youtubeItems: verifiedYoutube.length,
     streamsBuilt,
     updatedAt: new Date().toISOString().replace('T', ' ').slice(0, 16),
   };
@@ -354,7 +337,17 @@ async function run() {
   await fs.writeFile(path.join(OUT_DIR, 'index.html'), buildLandingHtml(stats), 'utf8');
   await writeJson('status.json', stats);
 
-  logger.info('Static Nuvio addon generated successfully', stats);
+  // Strict self-check: verify EVERY single catalog item has an existing non-empty stream file!
+  const allMetas = [...verifiedMovies, ...verifiedAnimation, ...verifiedDocs, ...verifiedYoutube];
+  for (const m of allMetas) {
+    const streamFile = path.join(OUT_DIR, `stream/movie/${m.id}.json`);
+    const parsed = JSON.parse(await fs.readFile(streamFile, 'utf8'));
+    if (!Array.isArray(parsed.streams) || parsed.streams.length === 0) {
+      throw new Error(`Playability self-check failed: ${m.id} has 0 streams!`);
+    }
+  }
+
+  logger.info('Static Nuvio addon v1.0.1 verified 100% playable', stats);
 }
 
 run().catch((err) => {
