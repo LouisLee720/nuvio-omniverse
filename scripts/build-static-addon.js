@@ -239,57 +239,59 @@ async function run() {
   const iaCacheByIdent = new Map();
 
   async function processArchiveBucket(rawList, maxKeep) {
+    const candidates = rawList.filter((item) => isCleanItem(item) && item.externalIds?.internetArchive).slice(0, maxKeep + 4);
     const kept = [];
-    for (const item of rawList) {
-      if (kept.length >= maxKeep) break;
-      if (!isCleanItem(item)) continue;
-      const identifier = item.externalIds?.internetArchive;
-      if (!identifier) continue;
+    const batchSize = 4;
 
-      if (iaCacheByIdent.has(identifier)) {
-        const cached = iaCacheByIdent.get(identifier);
-        if (cached) kept.push(cached);
-        continue;
-      }
+    for (let i = 0; i < candidates.length && kept.length < maxKeep; i += batchSize) {
+      const batch = candidates.slice(i, i + batchSize);
+      const results = await Promise.all(
+        batch.map(async (item) => {
+          const identifier = item.externalIds.internetArchive;
+          if (iaCacheByIdent.has(identifier)) return iaCacheByIdent.get(identifier);
 
-      const staticId = toStaticId(item.id);
-      const streams = await providers.internetArchive.getStreamsForIdentifier(identifier, { verifyHead: true });
-      if (streams.length === 0) {
-        iaCacheByIdent.set(identifier, null);
-        continue;
-      }
+          const staticId = toStaticId(item.id);
+          const streams = await providers.internetArchive.getStreamsForIdentifier(identifier, { verifyHead: true });
+          if (streams.length === 0) {
+            iaCacheByIdent.set(identifier, null);
+            return null;
+          }
 
-      const publicStreams = streams.map(({ _meta, ...s }) => cleanObj(s));
-      const preview = mapMoviePreview(item);
+          const publicStreams = streams.slice(0, 2).map(({ _meta, ...s }) => cleanObj(s));
+          const preview = mapMoviePreview(item);
 
-      // Write BOTH stream/movie/<id>.json AND rich meta/movie/<id>.json
-      await writeJson(`meta/movie/${staticId}.json`, {
-        meta: cleanObj({
-          ...preview,
-          website: `https://archive.org/details/${encodeURIComponent(identifier)}`,
-          country: item.country,
-          runtime: item.runtime,
+          await writeJson(`meta/movie/${staticId}.json`, {
+            meta: cleanObj({
+              ...preview,
+              website: `https://archive.org/details/${encodeURIComponent(identifier)}`,
+              country: item.country,
+              runtime: item.runtime,
+            }),
+          });
+          await writeJson(`stream/movie/${staticId}.json`, { streams: publicStreams });
+          streamsBuilt += publicStreams.length;
+
+          const subs = await providers.internetArchive.getSidecarSubtitles(identifier);
+          if (subs.length > 0) {
+            await writeJson(`subtitles/movie/${staticId}.json`, {
+              subtitles: subs.map((s) => ({ id: s.id, url: s.url, lang: s.lang, label: s.label })),
+            });
+          }
+
+          iaCacheByIdent.set(identifier, preview);
+          return preview;
         }),
-      });
-      await writeJson(`stream/movie/${staticId}.json`, { streams: publicStreams });
-      streamsBuilt += publicStreams.length;
-
-      const subs = await providers.internetArchive.getSidecarSubtitles(identifier);
-      if (subs.length > 0) {
-        await writeJson(`subtitles/movie/${staticId}.json`, {
-          subtitles: subs.map((s) => ({ id: s.id, url: s.url, lang: s.lang, label: s.label })),
-        });
+      );
+      for (const r of results) {
+        if (r && kept.length < maxKeep) kept.push(r);
       }
-
-      iaCacheByIdent.set(identifier, preview);
-      kept.push(preview);
     }
     return kept;
   }
 
-  const verifiedMovies = await processArchiveBucket(iaClassicRaw, 20);
-  const verifiedAnimation = await processArchiveBucket(iaAnimRaw, 15);
-  const verifiedDocs = await processArchiveBucket(iaDocsRaw, 12);
+  const verifiedMovies = await processArchiveBucket(iaClassicRaw, 14);
+  const verifiedAnimation = await processArchiveBucket(iaAnimRaw, 10);
+  const verifiedDocs = await processArchiveBucket(iaDocsRaw, 10);
 
   // Process YouTube Official items as type: "movie" for 1-tap Nuvio playback via ytId
   const verifiedYoutube = [];
